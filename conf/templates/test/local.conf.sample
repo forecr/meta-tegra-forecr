@@ -324,33 +324,32 @@ DL_DIR ?= "/home/${USER}/Yocto/downloads"
 # ODMDATA (from the board) are set automatically by conf/forecr-dtb.inc.
 ############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGX"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGXMAX"
-##FORECR_PINMUX_POST_CONFIG ?= "-BEFORE-REV12"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGXS"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-NX2"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-ORNX"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-ORNX-LAN"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-ORNXS"
-############################
 FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGX"
-#FORECR_PINMUX_POST_CONFIG ?= "-BEFORE-REV121"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGXMAX"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-ORNX"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "RAIBOARD-AGX"
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "RAIBOARD-ORNX"
-############################
+
+# Optional settings (uncomment only if needed):
+# Pinmux for older board revisions:
+# DSBOARD-AGXMAX
+#FORECR_PINMUX_POST_CONFIG ?= "-BEFORE-REV12"
+# MILBOARD-AGX
+#FORECR_PINMUX_POST_CONFIG ?= "-BEFORE-REV121"
+# Use the "-nv-super" device trees on Orin NX/Nano:
+#FORECR_DTB_SUPER = "1"
+# Manual overrides of the automatic selection (KERNEL_DEVICETREE must come
+# after the require line below):
+#ODMDATA:forcevariable = "..."
 
 require conf/forecr-dtb.inc
+#KERNEL_DEVICETREE = "..."
 
 #Add "net.ifnames=1" for predictable network interface renaming behavior
 KERNEL_ARGS:remove = "net.ifnames=0"
