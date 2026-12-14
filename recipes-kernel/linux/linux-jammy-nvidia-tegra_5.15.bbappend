@@ -3,7 +3,6 @@ SRCREV = "b71a767e6d5ae993acbf073f3ef7652af8fd39c5"
 KBRANCH = "${SRCBRANCH}"
 SRC_REPO = "github.com/forecr/forecr_xavier_kernel.git;protocol=https"
 
-BB_ENV_PASSTHROUGH_ADDITIONS = "FORECR_CARRIER_BOARD_TYPE"
 FORECR_CARRIER_BOARD_TYPE ??= "JETSON"
 
 python () {

@@ -17,7 +17,6 @@ SRC_URI:append = " file://DSBOARD-AGX/bootloader/ \
 "
 
 # FORECR_CARRIER_BOARD_TYPE defined in linux-jammy-nvidia-tegra_5.15.bbappend
-BB_ENV_PASSTHROUGH_ADDITIONS = "FORECR_PINMUX_POST_CONFIG"
 FORECR_PINMUX_POST_CONFIG ??= ""
 
 do_preconfigure:append() {
