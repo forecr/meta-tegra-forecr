@@ -1,7 +1,8 @@
-SRCBRANCH = "JetPack-6.2.2"
-SRCREV = "b71a767e6d5ae993acbf073f3ef7652af8fd39c5"
+# The kernel tree is defined once in conf/layer.conf (FORECR_KERNEL_*).
+SRCBRANCH = "${FORECR_KERNEL_BRANCH}"
+SRCREV = "${FORECR_KERNEL_SRCREV}"
 KBRANCH = "${SRCBRANCH}"
-SRC_REPO = "github.com/forecr/forecr_xavier_kernel.git;protocol=https"
+SRC_REPO = "${FORECR_KERNEL_URI};protocol=https"
 
 FORECR_CARRIER_BOARD_TYPE ??= "JETSON"
 

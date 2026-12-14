@@ -1,5 +1,6 @@
-SRC_URI += "git://github.com/forecr/forecr_xavier_kernel.git;protocol=https;branch=JetPack-6.2.2;name=forecr-dts;destsuffix=forecr-dts"
-SRCREV_forecr-dts = "b71a767e6d5ae993acbf073f3ef7652af8fd39c5"
+# Same kernel tree as the kernel recipe, defined once in conf/layer.conf.
+SRC_URI += "git://${FORECR_KERNEL_URI};protocol=https;branch=${FORECR_KERNEL_BRANCH};name=forecr-dts;destsuffix=forecr-dts"
+SRCREV_forecr-dts = "${FORECR_KERNEL_SRCREV}"
 
 INSANE_SKIP:nvidia-kernel-oot-devicetrees += "buildpaths"
 
