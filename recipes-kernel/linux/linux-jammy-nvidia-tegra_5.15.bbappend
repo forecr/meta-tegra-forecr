@@ -4,8 +4,6 @@ SRCREV = "${FORECR_KERNEL_SRCREV}"
 KBRANCH = "${SRCBRANCH}"
 SRC_REPO = "${FORECR_KERNEL_URI};protocol=https"
 
-FORECR_CARRIER_BOARD_TYPE ??= "JETSON"
-
 # Kernel defconfig of the carrier board, see FORECR_KBUILD_DEFCONFIG in
 # conf/forecr-boards.inc ("defconfig" when no FORECR board is selected).
 KBUILD_DEFCONFIG = "${@forecr.config.kbuild_defconfig(d)}"

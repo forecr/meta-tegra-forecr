@@ -21,6 +21,14 @@
 # The bootloader (pinmux/gpio) files of a board are in
 # recipes-bsp/tegra-binaries/files/<BOARD>/.
 
+# FORECR_CARRIER_BOARD_TYPE selects one of the boards below. The default
+# "JETSON" means "no FORECR carrier board": the layer then adds no bootloader
+# (pinmux/gpio) files, no board device tree, no ODMDATA and no board specific
+# bootfiles changes, so the same layer can build stock NVIDIA devkit images (the
+# kernel and device tree sources of the layer are still used). For such a build
+# do not "require conf/forecr-config.inc" in local.conf.
+FORECR_CARRIER_BOARD_TYPE ??= "JETSON"
+
 # Machine names that do not follow the pXXXX-XXXX-pXXXX-XXXX naming scheme, and
 # the module part of their device tree names.
 FORECR_DTB_MODULE_ALIAS[jetson-agx-orin-devkit] = "p3737-0000+p3701-0000"

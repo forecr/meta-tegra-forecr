@@ -22,6 +22,9 @@ import re
 
 import bb
 
+# FORECR_CARRIER_BOARD_TYPE value that means "no FORECR carrier board".
+_NO_BOARD = "JETSON"
+
 # A regular machine name looks like "p3737-0000-p3701-0004": the carrier board
 # (p3737-0000) followed by the module (p3701-0004).
 _MACHINE_NAME = re.compile(r"(p\d{4}-\d{4})-(p\d{4}-\d{4})")
@@ -74,25 +77,58 @@ def kbuild_defconfig(d):
     """Return the kernel defconfig for FORECR_CARRIER_BOARD_TYPE.
 
     The defconfig of each board is FORECR_KBUILD_DEFCONFIG[<board>] in
-    conf/forecr-boards.inc. Without a known FORECR board (for example the
-    "JETSON" default) the standard "defconfig" is used.
+    conf/forecr-boards.inc. Without a FORECR board ("JETSON") the standard
+    "defconfig" is used.
     """
     board = d.getVar("FORECR_CARRIER_BOARD_TYPE")
-    board_known = bool(board) and d.getVarFlag("FORECR_DTB_BOARD", board) is not None
     defconfig = d.getVarFlag("FORECR_KBUILD_DEFCONFIG", board) if board else None
+    known_boards = sorted(d.getVarFlags("FORECR_DTB_BOARD") or {})
+
+    if board == _NO_BOARD:
+        return "defconfig"
 
     if defconfig:
         return defconfig
 
     # A known board without a defconfig is a mistake in conf/forecr-boards.inc.
     # Falling back to "defconfig" here would silently build the wrong kernel.
-    if board_known:
+    if board in known_boards:
         bb.fatal(
             'conf/forecr-boards.inc: FORECR_CARRIER_BOARD_TYPE "%s" has no '
             "FORECR_KBUILD_DEFCONFIG entry" % board
         )
 
-    return "defconfig"
+    _unknown_board(board, known_boards)
+
+
+def bootloader_dir(d):
+    """Return the directory with the bootloader files of the selected board.
+
+    The directory is recipes-bsp/tegra-binaries/files/<board><pinmux variant>/.
+    It is empty ("") for a build without a FORECR board.
+    """
+    board = d.getVar("FORECR_CARRIER_BOARD_TYPE")
+    pinmux = d.getVar("FORECR_PINMUX_POST_CONFIG") or ""
+    known_boards = sorted(d.getVarFlags("FORECR_DTB_BOARD") or {})
+
+    if board == _NO_BOARD:
+        return ""
+
+    if board in known_boards:
+        # The pinmux variant (e.g. "-BEFORE-REV12") selects the files of an
+        # older revision of the board.
+        return board + pinmux
+
+    _unknown_board(board, known_boards)
+
+
+def _unknown_board(board, known_boards):
+    """Stop with an explanatory error for a board that is not in the tables."""
+    bb.fatal(
+        'FORECR_CARRIER_BOARD_TYPE "%s" is not known. Valid values: %s, or %s for '
+        "a build without a FORECR carrier board."
+        % (board, ", ".join(known_boards), _NO_BOARD)
+    )
 
 
 def _module_name(machine, alias):
@@ -118,6 +154,16 @@ def _board_part(board, part, known_boards):
     """Return the board part of the device tree name, e.g. "dsboard-agx-base"."""
     if part:
         return part
+
+    # "JETSON" is a valid value (no FORECR board), but it cannot be combined
+    # with the automatic device tree selection of conf/forecr-config.inc.
+    if board == _NO_BOARD:
+        bb.fatal(
+            'conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE is "%s" (no FORECR '
+            'carrier board), so there is nothing to select. Remove "require '
+            'conf/forecr-config.inc" from local.conf for a stock NVIDIA build, or '
+            "select one of: %s" % (board, ", ".join(known_boards))
+        )
 
     # Two different mistakes, two different messages.
     if not board:

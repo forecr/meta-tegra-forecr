@@ -1,7 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-# FORECR_CARRIER_BOARD_TYPE is set in local.conf (its default is defined in
-# linux-jammy-nvidia-tegra_5.15.bbappend).
+# FORECR_CARRIER_BOARD_TYPE is set in local.conf (default: "JETSON", see
+# conf/forecr-boards.inc).
 #
 # FORECR_PINMUX_POST_CONFIG selects the pinmux files of an older board
 # revision, e.g. "-BEFORE-REV12" for DSBOARD-AGXMAX. The matching directory
@@ -9,11 +9,14 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 FORECR_PINMUX_POST_CONFIG ??= ""
 
 # Directory under files/ with the bootloader files of the selected board.
-FORECR_BOOTLOADER_DIR = "${FORECR_CARRIER_BOARD_TYPE}${FORECR_PINMUX_POST_CONFIG}"
+# Empty for a build without a FORECR board: nothing is fetched or replaced.
+FORECR_BOOTLOADER_DIR = "${@forecr.config.bootloader_dir(d)}"
 
 # Only the files of the selected board are fetched.
-SRC_URI:append = " file://${FORECR_BOOTLOADER_DIR}/bootloader/"
+SRC_URI:append = "${@' file://%s/bootloader/' % d.getVar('FORECR_BOOTLOADER_DIR') if d.getVar('FORECR_BOOTLOADER_DIR') else ''}"
 
 do_preconfigure:append() {
-    cp -rf ${WORKDIR}/${FORECR_BOOTLOADER_DIR}/bootloader/* ${S}/bootloader/
+    if [ -n "${FORECR_BOOTLOADER_DIR}" ]; then
+        cp -rf ${WORKDIR}/${FORECR_BOOTLOADER_DIR}/bootloader/* ${S}/bootloader/
+    fi
 }

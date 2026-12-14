@@ -350,6 +350,8 @@ FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGX"
 # after the require line below):
 #ODMDATA:forcevariable = "..."
 
+# For a build without a FORECR carrier board (stock NVIDIA devkit), comment out
+# FORECR_CARRIER_BOARD_TYPE above and the require line below.
 require conf/forecr-config.inc
 #KERNEL_DEVICETREE = "..."
 
