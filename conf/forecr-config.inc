@@ -28,8 +28,10 @@
 #   ODMDATA:forcevariable = "..."
 #
 # Parsing stops with an explanatory error if FORECR_CARRIER_BOARD_TYPE is unset
-# or unknown, or if MACHINE does not look like pXXXX-XXXX-pXXXX-XXXX (or a known
-# alias). In the latter case set KERNEL_DEVICETREE manually.
+# or unknown, if the carrier board does not support the module family of MACHINE
+# (e.g. an Orin NX board with an AGX Orin machine), or if MACHINE does not look
+# like pXXXX-XXXX-pXXXX-XXXX (or a known alias). In the last case set
+# KERNEL_DEVICETREE manually.
 #
 # Set FORECR_DTB_SUPER = "1" to select the "-nv-super" variant of the Orin NX /
 # Orin Nano device trees (Super power modes).
@@ -55,11 +57,30 @@ FORECR_DTB_BOARD[MILBOARD-ORNX]   = "milboard-ornx-base"
 FORECR_DTB_BOARD[RAIBOARD-AGX]    = "raiboard-agx-base"
 FORECR_DTB_BOARD[RAIBOARD-ORNX]   = "raiboard-ornx-base"
 
+# Module family each carrier board is designed for:
+#   p3701 = Jetson AGX Orin, p3767 = Jetson Orin NX / Orin Nano
+FORECR_BOARD_SOM[DSBOARD-AGX]      = "p3701"
+FORECR_BOARD_SOM[DSBOARD-AGXMAX]   = "p3701"
+FORECR_BOARD_SOM[DSBOARD-AGXS]     = "p3701"
+FORECR_BOARD_SOM[DSBOARD-NX2]      = "p3767"
+FORECR_BOARD_SOM[DSBOARD-ORNX]     = "p3767"
+FORECR_BOARD_SOM[DSBOARD-ORNX-LAN] = "p3767"
+FORECR_BOARD_SOM[DSBOARD-ORNXS]    = "p3767"
+FORECR_BOARD_SOM[MILBOARD-AGX]     = "p3701"
+FORECR_BOARD_SOM[MILBOARD-AGXMAX]  = "p3701"
+FORECR_BOARD_SOM[MILBOARD-ORNX]    = "p3767"
+FORECR_BOARD_SOM[RAIBOARD-AGX]     = "p3701"
+FORECR_BOARD_SOM[RAIBOARD-ORNX]    = "p3767"
+
 FORECR_DTB_MODULE = "${@d.getVarFlag('FORECR_DTB_MODULE_ALIAS', d.getVar('MACHINE')) or ((r := __import__('re').fullmatch(r'(p\d\d\d\d-\d\d\d\d)-(p\d\d\d\d-\d\d\d\d)', d.getVar('MACHINE'))) and '%s+%s' % r.groups()) or bb.fatal('conf/forecr-config.inc: cannot derive the device tree name from MACHINE \"%s\" (expected pXXXX-XXXX-pXXXX-XXXX or a known alias). Set KERNEL_DEVICETREE manually instead.' % d.getVar('MACHINE'))}"
 
 FORECR_DTB_BOARD_PART = "${@d.getVarFlag('FORECR_DTB_BOARD', d.getVar('FORECR_CARRIER_BOARD_TYPE') or '') or bb.fatal('conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE %s. Valid values: %s' % (('\"%s\" is not known' % d.getVar('FORECR_CARRIER_BOARD_TYPE')) if d.getVar('FORECR_CARRIER_BOARD_TYPE') else 'is not set', ', '.join(sorted(d.getVarFlags('FORECR_DTB_BOARD')))))}"
 
-KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('FORECR_DTB_SUPER') == '1' else ''}-${FORECR_DTB_BOARD_PART}.dtb"
+# Expands to an empty string; stops parsing if the carrier board and the module
+# family of MACHINE do not match.
+FORECR_DTB_SOM_CHECK = "${@bb.fatal('conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE \"%s\" is designed for %s modules, but MACHINE \"%s\" is a different module family (p3701 = AGX Orin, p3767 = Orin NX/Nano).' % (d.getVar('FORECR_CARRIER_BOARD_TYPE'), d.getVarFlag('FORECR_BOARD_SOM', d.getVar('FORECR_CARRIER_BOARD_TYPE')), d.getVar('MACHINE'))) if (d.getVarFlag('FORECR_BOARD_SOM', d.getVar('FORECR_CARRIER_BOARD_TYPE') or '') or '') not in d.getVar('FORECR_DTB_MODULE') else ''}"
+
+KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('FORECR_DTB_SUPER') == '1' else ''}-${FORECR_DTB_BOARD_PART}${FORECR_DTB_SOM_CHECK}.dtb"
 
 # ODMDATA for the boards that need a custom value. Boards that are not listed
 # here (DSBOARD-AGXMAX, DSBOARD-AGXS, DSBOARD-NX2, RAIBOARD-AGX) use the
