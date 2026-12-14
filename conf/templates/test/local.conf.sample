@@ -320,9 +320,9 @@ DL_DIR ?= "/home/${USER}/Yocto/downloads"
 
 ############################
 ### forecr Configuration ###
+############################
 # Select the carrier board. KERNEL_DEVICETREE (from MACHINE + board) and
 # ODMDATA (from the board) are set automatically by conf/forecr-config.inc.
-############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGX"
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGXMAX"
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGXS"

@@ -22,9 +22,14 @@
 # after the require line in local.conf still wins.
 #
 # ODMDATA is set per FORECR_CARRIER_BOARD_TYPE for the boards that need a
-# custom value (see the FORECR_ODMDATA table below). Boards without an entry
-# keep the machine default from meta-tegra. To override it manually use
+# custom value (see the ODMDATA:forecr-board-* lines at the end of this file).
+# Boards without an entry keep the machine default from meta-tegra. To override
+# it manually use
 #   ODMDATA:forcevariable = "..."
+#
+# Parsing stops with an explanatory error if FORECR_CARRIER_BOARD_TYPE is unset
+# or unknown, or if MACHINE does not look like pXXXX-XXXX-pXXXX-XXXX (or a known
+# alias). In the latter case set KERNEL_DEVICETREE manually.
 #
 # Set FORECR_DTB_SUPER = "1" to select the "-nv-super" variant of the Orin NX /
 # Orin Nano device trees (Super power modes).
@@ -50,9 +55,9 @@ FORECR_DTB_BOARD[MILBOARD-ORNX]   = "milboard-ornx-base"
 FORECR_DTB_BOARD[RAIBOARD-AGX]    = "raiboard-agx-base"
 FORECR_DTB_BOARD[RAIBOARD-ORNX]   = "raiboard-ornx-base"
 
-FORECR_DTB_MODULE = "${@d.getVarFlag('FORECR_DTB_MODULE_ALIAS', d.getVar('MACHINE')) or d.getVar('MACHINE').replace('-p', '+p')}"
+FORECR_DTB_MODULE = "${@d.getVarFlag('FORECR_DTB_MODULE_ALIAS', d.getVar('MACHINE')) or ((r := __import__('re').fullmatch(r'(p\d\d\d\d-\d\d\d\d)-(p\d\d\d\d-\d\d\d\d)', d.getVar('MACHINE'))) and '%s+%s' % r.groups()) or bb.fatal('conf/forecr-config.inc: cannot derive the device tree name from MACHINE \"%s\" (expected pXXXX-XXXX-pXXXX-XXXX or a known alias). Set KERNEL_DEVICETREE manually instead.' % d.getVar('MACHINE'))}"
 
-FORECR_DTB_BOARD_PART = "${@d.getVarFlag('FORECR_DTB_BOARD', d.getVar('FORECR_CARRIER_BOARD_TYPE')) or bb.fatal('FORECR_CARRIER_BOARD_TYPE \"%s\" is not known to conf/forecr-config.inc. Valid values: %s' % (d.getVar('FORECR_CARRIER_BOARD_TYPE'), ', '.join(sorted(d.getVarFlags('FORECR_DTB_BOARD')))))}"
+FORECR_DTB_BOARD_PART = "${@d.getVarFlag('FORECR_DTB_BOARD', d.getVar('FORECR_CARRIER_BOARD_TYPE') or '') or bb.fatal('conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE %s. Valid values: %s' % (('\"%s\" is not known' % d.getVar('FORECR_CARRIER_BOARD_TYPE')) if d.getVar('FORECR_CARRIER_BOARD_TYPE') else 'is not set', ', '.join(sorted(d.getVarFlags('FORECR_DTB_BOARD')))))}"
 
 KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('FORECR_DTB_SUPER') == '1' else ''}-${FORECR_DTB_BOARD_PART}.dtb"
 
@@ -62,7 +67,7 @@ KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('F
 #
 # The value is applied through a per-board override so that boards without an
 # entry are left untouched.
-MACHINEOVERRIDES:append = ":forecr-board-${@d.getVar('FORECR_CARRIER_BOARD_TYPE').lower()}"
+MACHINEOVERRIDES:append = ":forecr-board-${@(d.getVar('FORECR_CARRIER_BOARD_TYPE') or '').lower()}"
 
 ODMDATA:forecr-board-dsboard-agx      = "gbe-uphy-config-0,hsstp-lane-map-3,hsio-uphy-config-0,nvhs-uphy-config-0"
 ODMDATA:forecr-board-dsboard-ornx     = "gbe-uphy-config-9,hsstp-lane-map-3,hsio-uphy-config-0"
