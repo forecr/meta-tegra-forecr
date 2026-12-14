@@ -1,1 +1,3 @@
-**/__pycache__
+# Python bytecode written when BitBake imports lib/forecr
+__pycache__/
+*.pyc
