@@ -344,6 +344,8 @@ FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGX"
 #FORECR_PINMUX_POST_CONFIG ?= "-BEFORE-REV121"
 # Use the "-nv-super" device trees on Orin NX/Nano:
 #FORECR_DTB_SUPER = "1"
+# Keep the NVIDIA boot logo in the UEFI firmware (default: FORECR logo):
+#FORECR_UEFI_LOGO = "0"
 # Manual overrides of the automatic selection (KERNEL_DEVICETREE must come
 # after the require line below):
 #ODMDATA:forcevariable = "..."
