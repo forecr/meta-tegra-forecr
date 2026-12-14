@@ -2,7 +2,7 @@
 #
 # Usage (in local.conf, after MACHINE and FORECR_CARRIER_BOARD_TYPE are set):
 #
-#   require conf/forecr-dtb.inc
+#   require conf/forecr-config.inc
 #
 # The device tree is built from the two settings you already have to make:
 #
@@ -52,7 +52,7 @@ FORECR_DTB_BOARD[RAIBOARD-ORNX]   = "raiboard-ornx-base"
 
 FORECR_DTB_MODULE = "${@d.getVarFlag('FORECR_DTB_MODULE_ALIAS', d.getVar('MACHINE')) or d.getVar('MACHINE').replace('-p', '+p')}"
 
-FORECR_DTB_BOARD_PART = "${@d.getVarFlag('FORECR_DTB_BOARD', d.getVar('FORECR_CARRIER_BOARD_TYPE')) or bb.fatal('FORECR_CARRIER_BOARD_TYPE \"%s\" is not known to conf/forecr-dtb.inc. Valid values: %s' % (d.getVar('FORECR_CARRIER_BOARD_TYPE'), ', '.join(sorted(d.getVarFlags('FORECR_DTB_BOARD')))))}"
+FORECR_DTB_BOARD_PART = "${@d.getVarFlag('FORECR_DTB_BOARD', d.getVar('FORECR_CARRIER_BOARD_TYPE')) or bb.fatal('FORECR_CARRIER_BOARD_TYPE \"%s\" is not known to conf/forecr-config.inc. Valid values: %s' % (d.getVar('FORECR_CARRIER_BOARD_TYPE'), ', '.join(sorted(d.getVarFlags('FORECR_DTB_BOARD')))))}"
 
 KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('FORECR_DTB_SUPER') == '1' else ''}-${FORECR_DTB_BOARD_PART}.dtb"
 

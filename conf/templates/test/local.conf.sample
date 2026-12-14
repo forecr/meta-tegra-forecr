@@ -321,7 +321,7 @@ DL_DIR ?= "/home/${USER}/Yocto/downloads"
 ############################
 ### forecr Configuration ###
 # Select the carrier board. KERNEL_DEVICETREE (from MACHINE + board) and
-# ODMDATA (from the board) are set automatically by conf/forecr-dtb.inc.
+# ODMDATA (from the board) are set automatically by conf/forecr-config.inc.
 ############################
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGX"
 #FORECR_CARRIER_BOARD_TYPE ?= "DSBOARD-AGXMAX"
@@ -348,7 +348,7 @@ FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGX"
 # after the require line below):
 #ODMDATA:forcevariable = "..."
 
-require conf/forecr-dtb.inc
+require conf/forecr-config.inc
 #KERNEL_DEVICETREE = "..."
 
 #Add "net.ifnames=1" for predictable network interface renaming behavior
