@@ -51,6 +51,7 @@ def device_tree(d):
     module = _module_name(machine, module_alias)
     board_part = _board_part(board, board_part, known_boards)
     _check_module_family(board, board_family, machine, module)
+    _check_super(use_super, machine, module)
 
     return "tegra234-%s-nv%s-%s.dtb" % (
         module,
@@ -174,6 +175,23 @@ def _board_part(board, part, known_boards):
     bb.fatal(
         "conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE %s. Valid values: %s"
         % (problem, ", ".join(known_boards))
+    )
+
+
+def _check_super(use_super, machine, module):
+    """Stop if FORECR_DTB_SUPER is set for a module without "-nv-super" device trees."""
+    if not use_super:
+        return
+
+    # Only the Orin NX / Orin Nano modules (p3767) have "-nv-super" device trees.
+    module_type = module.split("+")[-1]
+    if module_type.startswith("p3767"):
+        return
+
+    bb.fatal(
+        'conf/forecr-config.inc: FORECR_DTB_SUPER = "1" is only available for '
+        'Orin NX / Orin Nano modules (p3767), but MACHINE "%s" is another module '
+        "family." % machine
     )
 
 

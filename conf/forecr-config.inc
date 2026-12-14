@@ -29,8 +29,9 @@
 #
 # Parsing stops with an explanatory error if FORECR_CARRIER_BOARD_TYPE is unset
 # or unknown, if the carrier board does not support the module family of MACHINE
-# (e.g. an Orin NX board with an AGX Orin machine), or if MACHINE does not look
-# like pXXXX-XXXX-pXXXX-XXXX (or a known alias). In the last case set
+# (e.g. an Orin NX board with an AGX Orin machine), if FORECR_DTB_SUPER = "1" is
+# used with an AGX Orin machine, or if MACHINE does not look like
+# pXXXX-XXXX-pXXXX-XXXX (or a known alias). In the last case set
 # KERNEL_DEVICETREE manually.
 #
 # How it works: the data (device tree name, module family, kernel defconfig and
