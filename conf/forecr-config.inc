@@ -33,6 +33,13 @@
 # like pXXXX-XXXX-pXXXX-XXXX (or a known alias). In the last case set
 # KERNEL_DEVICETREE manually.
 #
+# How it works: the tables in this file hold the data (device tree name, module
+# family and ODMDATA per board). The logic that combines them and reports
+# errors is in lib/forecr/config.py (loaded through "addpylib" in layer.conf).
+# To support a new carrier board add one line to each of the FORECR_DTB_BOARD
+# and FORECR_BOARD_SOM tables, plus an ODMDATA:forecr-board-<name> line if the
+# board needs a custom ODMDATA.
+#
 # Set FORECR_DTB_SUPER = "1" to select the "-nv-super" variant of the Orin NX /
 # Orin Nano device trees (Super power modes).
 
@@ -72,15 +79,9 @@ FORECR_BOARD_SOM[MILBOARD-ORNX]    = "p3767"
 FORECR_BOARD_SOM[RAIBOARD-AGX]     = "p3701"
 FORECR_BOARD_SOM[RAIBOARD-ORNX]    = "p3767"
 
-FORECR_DTB_MODULE = "${@d.getVarFlag('FORECR_DTB_MODULE_ALIAS', d.getVar('MACHINE')) or ((r := __import__('re').fullmatch(r'(p\d\d\d\d-\d\d\d\d)-(p\d\d\d\d-\d\d\d\d)', d.getVar('MACHINE'))) and '%s+%s' % r.groups()) or bb.fatal('conf/forecr-config.inc: cannot derive the device tree name from MACHINE \"%s\" (expected pXXXX-XXXX-pXXXX-XXXX or a known alias). Set KERNEL_DEVICETREE manually instead.' % d.getVar('MACHINE'))}"
-
-FORECR_DTB_BOARD_PART = "${@d.getVarFlag('FORECR_DTB_BOARD', d.getVar('FORECR_CARRIER_BOARD_TYPE') or '') or bb.fatal('conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE %s. Valid values: %s' % (('\"%s\" is not known' % d.getVar('FORECR_CARRIER_BOARD_TYPE')) if d.getVar('FORECR_CARRIER_BOARD_TYPE') else 'is not set', ', '.join(sorted(d.getVarFlags('FORECR_DTB_BOARD')))))}"
-
-# Expands to an empty string; stops parsing if the carrier board and the module
-# family of MACHINE do not match.
-FORECR_DTB_SOM_CHECK = "${@bb.fatal('conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE \"%s\" is designed for %s modules, but MACHINE \"%s\" is a different module family (p3701 = AGX Orin, p3767 = Orin NX/Nano).' % (d.getVar('FORECR_CARRIER_BOARD_TYPE'), d.getVarFlag('FORECR_BOARD_SOM', d.getVar('FORECR_CARRIER_BOARD_TYPE')), d.getVar('MACHINE'))) if (d.getVarFlag('FORECR_BOARD_SOM', d.getVar('FORECR_CARRIER_BOARD_TYPE') or '') or '') not in d.getVar('FORECR_DTB_MODULE') else ''}"
-
-KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('FORECR_DTB_SUPER') == '1' else ''}-${FORECR_DTB_BOARD_PART}${FORECR_DTB_SOM_CHECK}.dtb"
+# The device tree name is built by forecr.config.device_tree() in
+# lib/forecr/config.py from the tables above, MACHINE and FORECR_DTB_SUPER.
+KERNEL_DEVICETREE ?= "${@forecr.config.device_tree(d)}"
 
 # ODMDATA for the boards that need a custom value. Boards that are not listed
 # here (DSBOARD-AGXMAX, DSBOARD-AGXS, DSBOARD-NX2, RAIBOARD-AGX) use the
@@ -88,7 +89,7 @@ KERNEL_DEVICETREE ?= "tegra234-${FORECR_DTB_MODULE}-nv${@'-super' if d.getVar('F
 #
 # The value is applied through a per-board override so that boards without an
 # entry are left untouched.
-MACHINEOVERRIDES:append = ":forecr-board-${@(d.getVar('FORECR_CARRIER_BOARD_TYPE') or '').lower()}"
+MACHINEOVERRIDES:append = ":${@forecr.config.board_override(d)}"
 
 ODMDATA:forecr-board-dsboard-agx      = "gbe-uphy-config-0,hsstp-lane-map-3,hsio-uphy-config-0,nvhs-uphy-config-0"
 ODMDATA:forecr-board-dsboard-ornx     = "gbe-uphy-config-9,hsstp-lane-map-3,hsio-uphy-config-0"
