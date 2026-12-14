@@ -2,13 +2,13 @@
 
 BitBake configuration files can only hold one-line ${@...} expressions. The
 decisions that need real if/else logic and comments live here instead, and
-conf/forecr-config.inc calls them, e.g.
+conf/forecr-config.inc and the kernel bbappend call them, e.g.
 
     KERNEL_DEVICETREE ?= "${@forecr.config.device_tree(d)}"
 
-The data itself (which board uses which device tree, module family and
-ODMDATA) stays in conf/forecr-config.inc, so that is the only file to edit
-when a carrier board is added.
+The data itself (which board uses which device tree, module family, kernel
+defconfig and ODMDATA) is in conf/forecr-boards.inc, so that is the only file
+to edit when a carrier board is added.
 
 Note for maintainers: BitBake finds out which variables an expression depends
 on by looking for literal names in d.getVar("NAME") / d.getVarFlag("NAME", ...)
@@ -38,7 +38,7 @@ def device_tree(d):
     board = d.getVar("FORECR_CARRIER_BOARD_TYPE")
     use_super = d.getVar("FORECR_DTB_SUPER") == "1"
 
-    # Data from the tables in conf/forecr-config.inc.
+    # Data from the board tables in conf/forecr-boards.inc.
     module_alias = d.getVarFlag("FORECR_DTB_MODULE_ALIAS", machine)
     known_boards = sorted(d.getVarFlags("FORECR_DTB_BOARD") or {})
     board_part = d.getVarFlag("FORECR_DTB_BOARD", board) if board else None
@@ -60,7 +60,7 @@ def board_override(d):
     """Return the BitBake override that selects the per-board settings.
 
     e.g. "forecr-board-dsboard-agx". It is added to MACHINEOVERRIDES, which makes
-    the ODMDATA:forecr-board-dsboard-agx = "..." lines of conf/forecr-config.inc
+    the ODMDATA:forecr-board-dsboard-agx = "..." lines of conf/forecr-boards.inc
     apply to that board only. A board without such a line keeps the ODMDATA
     default of its MACHINE.
 
@@ -68,6 +68,31 @@ def board_override(d):
     that case is reported by device_tree().
     """
     return "forecr-board-" + (d.getVar("FORECR_CARRIER_BOARD_TYPE") or "").lower()
+
+
+def kbuild_defconfig(d):
+    """Return the kernel defconfig for FORECR_CARRIER_BOARD_TYPE.
+
+    The defconfig of each board is FORECR_KBUILD_DEFCONFIG[<board>] in
+    conf/forecr-boards.inc. Without a known FORECR board (for example the
+    "JETSON" default) the standard "defconfig" is used.
+    """
+    board = d.getVar("FORECR_CARRIER_BOARD_TYPE")
+    board_known = bool(board) and d.getVarFlag("FORECR_DTB_BOARD", board) is not None
+    defconfig = d.getVarFlag("FORECR_KBUILD_DEFCONFIG", board) if board else None
+
+    if defconfig:
+        return defconfig
+
+    # A known board without a defconfig is a mistake in conf/forecr-boards.inc.
+    # Falling back to "defconfig" here would silently build the wrong kernel.
+    if board_known:
+        bb.fatal(
+            'conf/forecr-boards.inc: FORECR_CARRIER_BOARD_TYPE "%s" has no '
+            "FORECR_KBUILD_DEFCONFIG entry" % board
+        )
+
+    return "defconfig"
 
 
 def _module_name(machine, alias):
@@ -114,10 +139,10 @@ def _check_module_family(board, family, machine, module):
     e.g. "p3737-0000+p3701-0004", ends with the module type.
     """
     # A board that is missing from the FORECR_BOARD_SOM table is a mistake in
-    # conf/forecr-config.inc, not in the user's configuration.
+    # conf/forecr-boards.inc, not in the user's configuration.
     if not family:
         bb.fatal(
-            'conf/forecr-config.inc: FORECR_CARRIER_BOARD_TYPE "%s" has no '
+            'conf/forecr-boards.inc: FORECR_CARRIER_BOARD_TYPE "%s" has no '
             "FORECR_BOARD_SOM entry" % board
         )
 
