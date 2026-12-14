@@ -20,3 +20,8 @@ do_preconfigure:append() {
         cp -rf ${WORKDIR}/${FORECR_BOOTLOADER_DIR}/bootloader/* ${S}/bootloader/
     fi
 }
+
+# Warn when the L4T release is not the one the layer is tested with.
+python () {
+    forecr.config.check_l4t_version(d)
+}

@@ -123,6 +123,29 @@ def bootloader_dir(d):
     _unknown_board(board, known_boards)
 
 
+def check_l4t_version(d):
+    """Warn when meta-tegra provides another L4T release than the layer is tested with.
+
+    The bootloader files of the boards and the kernel tree belong to one L4T
+    release (FORECR_L4T_VERSION in conf/layer.conf). With another release the
+    build may still work, but nothing has been verified.
+    """
+    tested = d.getVar("FORECR_L4T_VERSION")
+    actual = d.getVar("L4T_VERSION")
+    kernel_branch = d.getVar("FORECR_KERNEL_BRANCH")
+
+    # No L4T_VERSION: not a Tegra machine, nothing to compare.
+    if not actual:
+        return
+
+    if actual != tested:
+        bb.warn(
+            "meta-tegra-forecr is tested with L4T %s, but meta-tegra provides L4T %s. "
+            "The board bootloader files and the kernel tree (%s) are for L4T %s and "
+            "may not work with this release." % (tested, actual, kernel_branch, tested)
+        )
+
+
 def _unknown_board(board, known_boards):
     """Stop with an explanatory error for a board that is not in the tables."""
     bb.fatal(
