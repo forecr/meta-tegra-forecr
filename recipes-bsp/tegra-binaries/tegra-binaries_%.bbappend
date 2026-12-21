@@ -21,7 +21,10 @@ do_preconfigure:append() {
     fi
 }
 
-# Warn when the L4T release is not the one the layer is tested with.
+# Layer checks, run once when the recipes are parsed:
+#  - warn when the L4T release is not the one the layer is tested with,
+#  - stop when FORECR_AI_FEATURES has a wrong name or needs a missing layer.
 python () {
     forecr.config.check_l4t_version(d)
+    forecr.config.check_ai_features(d)
 }

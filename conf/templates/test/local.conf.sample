@@ -346,6 +346,9 @@ FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGX"
 #FORECR_DTB_SUPER = "1"
 # Keep the NVIDIA boot logo in the UEFI firmware (default: FORECR logo):
 #FORECR_UEFI_LOGO = "0"
+# Optional software in the image (needs extra layers, see README.md):
+# cuda, cudnn, tensorrt, docker, deepstream, deepstream-samples, deepstream-python
+#FORECR_AI_FEATURES = "cuda cudnn tensorrt"
 # Manual overrides of the automatic selection (KERNEL_DEVICETREE must come
 # after the require line below):
 #ODMDATA:forcevariable = "..."

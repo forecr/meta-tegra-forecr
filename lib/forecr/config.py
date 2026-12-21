@@ -146,6 +146,57 @@ def check_l4t_version(d):
         )
 
 
+def ai_packages(d):
+    """Return the packages for FORECR_AI_FEATURES (see conf/forecr-ai.inc), to append.
+
+    A wrong feature name is ignored here and reported once by
+    check_ai_features(). Stopping here would repeat the error for every recipe
+    that expands the variable.
+    """
+    # Inputs (literal names on purpose, see the module docstring).
+    selected = d.getVar("FORECR_AI_FEATURES")
+    known = sorted(d.getVarFlags("FORECR_AI_PACKAGES") or {})
+    implies = d.getVarFlags("FORECR_AI_IMPLIES") or {}
+    packages = d.getVarFlags("FORECR_AI_PACKAGES") or {}
+
+    features = _ai_features(selected, known, implies, strict=False)
+    return _append_words(_unique(p for f in features for p in packages[f].split()))
+
+
+def ai_distro_features(d):
+    """Return the DISTRO_FEATURES that the features of FORECR_AI_FEATURES need, to append."""
+    selected = d.getVar("FORECR_AI_FEATURES")
+    known = sorted(d.getVarFlags("FORECR_AI_PACKAGES") or {})
+    implies = d.getVarFlags("FORECR_AI_IMPLIES") or {}
+    needed = d.getVarFlags("FORECR_AI_DISTRO_FEATURES") or {}
+
+    features = _ai_features(selected, known, implies, strict=False)
+    return _append_words(_unique(x for f in features for x in needed.get(f, "").split()))
+
+
+def check_ai_features(d):
+    """Stop with an explanatory error when FORECR_AI_FEATURES cannot be built.
+
+    Checks the names of the features and that the layers they need (for
+    example meta-virtualization for "docker") are in bblayers.conf.
+    """
+    selected = d.getVar("FORECR_AI_FEATURES")
+    known = sorted(d.getVarFlags("FORECR_AI_PACKAGES") or {})
+    implies = d.getVarFlags("FORECR_AI_IMPLIES") or {}
+    layers = d.getVarFlags("FORECR_AI_LAYER") or {}
+    collections = (d.getVar("BBFILE_COLLECTIONS") or "").split()
+
+    for feature in _ai_features(selected, known, implies, strict=True):
+        for layer in (layers.get(feature) or "").split():
+            if layer not in collections:
+                bb.fatal(
+                    'conf/forecr-ai.inc: FORECR_AI_FEATURES needs the layer "%s" for '
+                    '"%s", but it is not in bblayers.conf. Add the layer (see '
+                    '"Optional software" in README.md), or remove "%s" from '
+                    "FORECR_AI_FEATURES." % (layer, feature, feature)
+                )
+
+
 def _unknown_board(board, known_boards):
     """Stop with an explanatory error for a board that is not in the tables."""
     bb.fatal(
@@ -242,3 +293,66 @@ def _check_module_family(board, family, machine, module):
         'modules, but MACHINE "%s" is a different module family '
         "(p3701 = AGX Orin, p3767 = Orin NX/Nano)." % (board, family, machine)
     )
+
+
+def _append_words(words):
+    """Return the words as text to append to a variable: empty for no words.
+
+    The leading space keeps the words apart from the existing value. Returning
+    nothing (and not a lone space) leaves the variable exactly as it was when no
+    feature is selected, so nothing is rebuilt for such a configuration.
+    """
+    return "".join(" " + word for word in words)
+
+
+def _unique(items):
+    """Return the items without duplicates, in their original order."""
+    result = []
+    for item in items:
+        if item not in result:
+            result.append(item)
+    return result
+
+
+def _ai_features(selected, known, implies, strict):
+    """Return the selected features and everything they imply, in install order.
+
+    Implied features come first, so "docker" gives cuda, cudnn, tensorrt, docker.
+    A feature name that does not exist stops the parsing with an explanatory
+    error when strict is true, and is skipped otherwise.
+    """
+    wanted = []
+    for feature in (selected or "").split():
+        if feature in known:
+            wanted.append(feature)
+        elif strict:
+            bb.fatal(
+                'conf/forecr-ai.inc: FORECR_AI_FEATURES contains "%s", which is not '
+                "known. Valid values (separated by spaces): %s"
+                % (feature, ", ".join(known))
+            )
+
+    result = []
+
+    def add(feature):
+        # A feature is added after the features it implies. A feature that is
+        # already in the result is skipped, which also ends any loop.
+        if feature in result:
+            return
+        result.append(feature)  # marks it as visited
+        for other in (implies.get(feature) or "").split():
+            if other not in known:
+                if strict:
+                    bb.fatal(
+                        'conf/forecr-ai.inc: FORECR_AI_IMPLIES[%s] names "%s", which '
+                        "is not a feature." % (feature, other)
+                    )
+                continue
+            add(other)
+        # Move behind its implied features.
+        result.remove(feature)
+        result.append(feature)
+
+    for feature in wanted:
+        add(feature)
+    return result
