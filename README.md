@@ -15,10 +15,11 @@ Please see the corresponding sections below for details.
 - III. Choosing the MACHINE and the carrier board
 - IV. Configuration variables
 - V. Building and flashing
-- VI. Building without a forecr carrier board
-- VII. Moving to another L4T release
-- VIII. Troubleshooting
-- IX. Patches
+- VI. Optional software (CUDA, cuDNN, TensorRT, Docker, DeepStream)
+- VII. Building without a forecr carrier board
+- VIII. Moving to another L4T release
+- IX. Troubleshooting
+- X. Patches
 
 
 ## I. Dependencies and tested versions
@@ -41,7 +42,7 @@ The layer is tested with:
 
 The layer depends on meta-tegra and the build stops with an error if meta-tegra is
 not part of the configuration. When meta-tegra provides a different L4T release,
-a warning is shown (see [VII](#vii-moving-to-another-l4t-release)).
+a warning is shown (see [VIII](#viii-moving-to-another-l4t-release)).
 
 
 ## II. Quick start
@@ -167,14 +168,15 @@ Set these in `local.conf`.
 | Variable                    | Default                      | Description |
 | --------------------------- | ---------------------------- | ----------- |
 | `MACHINE`                   | -                            | Jetson module, see [section III](#iii-choosing-the-machine-and-the-carrier-board). |
-| `FORECR_CARRIER_BOARD_TYPE` | `JETSON`                     | Carrier board. `JETSON` means no forecr carrier board, see [section VI](#vi-building-without-a-forecr-carrier-board). |
+| `FORECR_CARRIER_BOARD_TYPE` | `JETSON`                     | Carrier board. `JETSON` means no forecr carrier board, see [section VII](#vii-building-without-a-forecr-carrier-board). |
 | `FORECR_PINMUX_POST_CONFIG` | empty                        | Pinmux files of an older board revision, see [section III](#what-is-selected-automatically). |
 | `FORECR_DTB_SUPER`          | `0`                          | `1` selects the `-nv-super` device trees. Only available for Orin NX / Orin Nano modules. |
 | `FORECR_UEFI_LOGO`          | `1`                          | `1` replaces the NVIDIA logo of the UEFI firmware with the forecr logo, `0` keeps the NVIDIA logo. |
+| `FORECR_AI_FEATURES`         | empty                        | Optional software in the image, see [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream). |
 | `FORECR_KERNEL_URI`         | `github.com/forecr/forecr_xavier_kernel.git` | Repository of the kernel and device trees. |
 | `FORECR_KERNEL_BRANCH`      | `JetPack-6.2.2`              | Branch of that repository. |
 | `FORECR_KERNEL_SRCREV`      | pinned commit                | Commit of that repository. The kernel and the device trees always use the same one. |
-| `FORECR_L4T_VERSION`        | `36.5.0`                     | L4T release the layer is tested with, only used for the warning in [section VII](#vii-moving-to-another-l4t-release). |
+| `FORECR_L4T_VERSION`        | `36.5.0`                     | L4T release the layer is tested with, only used for the warning in [section VIII](#viii-moving-to-another-l4t-release). |
 
 The `FORECR_KERNEL_*` variables can be changed to build another kernel tree, for
 example your own fork:
@@ -262,7 +264,71 @@ describes the prerequisites (for example `dtc`) and how to avoid `sudo`; the
 page describes the NVMe / USB flow in detail.
 
 
-## VI. Building without a forecr carrier board
+## VI. Optional software (CUDA, cuDNN, TensorRT, Docker, DeepStream)
+
+Nothing of this is in the image by default. Select what you need with
+`FORECR_AI_FEATURES` in `local.conf`, as a list separated by spaces:
+```
+FORECR_AI_FEATURES = "cuda cudnn tensorrt docker deepstream"
+```
+
+| Feature              | Installs                                                        | Also selects                | Extra layers (besides meta-tegra) |
+| -------------------- | --------------------------------------------------------------- | --------------------------- | --------------------------------- |
+| `cuda`               | CUDA 12.6 runtime libraries (`cuda-libraries`)                  | -                           | -                                 |
+| `cudnn`              | cuDNN 9.3                                                       | `cuda`                      | -                                 |
+| `tensorrt`           | TensorRT 10.3 and `trtexec`                                     | `cuda`                      | -                                 |
+| `docker`             | Docker with the NVIDIA container runtime (`nvidia-docker`)      | `cuda cudnn tensorrt`       | meta-virtualization, meta-oe, meta-python, meta-networking, meta-filesystems |
+| `deepstream`         | DeepStream 7.1 and the NVIDIA GStreamer sink plugins            | `cuda cudnn tensorrt`       | meta-tegra-community, meta-oe, meta-python, meta-networking |
+| `deepstream-samples` | the DeepStream sample applications and their data               | `deepstream`                | as `deepstream`                   |
+| `deepstream-python`  | the DeepStream Python bindings (`pyds`)                         | `deepstream`                | as `deepstream`                   |
+
+`docker` also adds `virtualization` to `DISTRO_FEATURES`. The packages are added
+to images built from `core-image` (`core-image-base`, `core-image-sato`,
+`core-image-weston`). For another image recipe add the packages of the table to
+its `IMAGE_INSTALL`. The features are defined in
+[conf/forecr-ai.inc](conf/forecr-ai.inc).
+
+### With build_bitbake.sh
+
+The `-f` option writes the list into `local.conf`, clones the layers that the
+features need and adds them to the build:
+```bash
+./meta-tegra-forecr/build_bitbake.sh -f "cuda cudnn tensorrt deepstream" DSBOARD-AGX p3737-0000-p3701-0004
+```
+Without `-f` the list in `local.conf` is not changed.
+
+### Without the script
+
+Clone the extra layers next to the others, on the `scarthgap` branch, and add them
+to the build:
+```bash
+cd $YOCTO_DIR
+git clone -b scarthgap https://git.openembedded.org/meta-openembedded
+git clone -b scarthgap https://github.com/OE4T/meta-tegra-community.git      # deepstream
+git clone -b scarthgap https://git.yoctoproject.org/meta-virtualization      # docker
+
+cd build
+bitbake-layers add-layer ../meta-openembedded/meta-oe ../meta-openembedded/meta-python ../meta-openembedded/meta-networking
+bitbake-layers add-layer ../meta-tegra-community                             # deepstream
+bitbake-layers add-layer ../meta-openembedded/meta-filesystems ../meta-virtualization   # docker
+```
+If a layer is missing, BitBake stops while parsing and names it (see
+[section IX](#ix-troubleshooting)).
+
+### Notes
+
+- The versions are those of JetPack 6.2 for L4T 36.5. DeepStream 7.1 comes from
+  meta-tegra-community; this layer does not check that NVIDIA supports it with
+  every L4T 36.5 release.
+- `docker` needs a kernel with namespaces, cgroups, overlayfs, veth and bridge
+  support. The defconfigs of the boards contain the main options, but run
+  Docker's `check-config.sh` on the board after the first boot.
+- The meta-tegra-community and meta-openembedded commits that `build_bitbake.sh`
+  uses are the ones the layer was checked with: meta-tegra-community `7bb9a44`,
+  meta-openembedded `4cfdccb` and meta-virtualization `d14f92df`.
+
+
+## VII. Building without a forecr carrier board
 
 The same layer can build images for NVIDIA development kits. In `local.conf`:
 
@@ -276,7 +342,7 @@ kernel and device tree sources of the layer, and it still replaces the UEFI logo
 unless `FORECR_UEFI_LOGO = "0"` is set.
 
 
-## VII. Moving to another L4T release
+## VIII. Moving to another L4T release
 
 The bootloader files of the boards and the kernel tree belong to one L4T release
 (see [section I](#i-dependencies-and-tested-versions)). If meta-tegra provides a
@@ -296,7 +362,7 @@ new release, update these together:
 - the meta-tegra and poky commits in [section I](#i-dependencies-and-tested-versions).
 
 
-## VIII. Troubleshooting
+## IX. Troubleshooting
 
 BitBake stops while parsing the configuration with one of these messages:
 
@@ -304,14 +370,16 @@ BitBake stops while parsing the configuration with one of these messages:
 | ---------------------------------------------------------------------------------------- | ------------------ |
 | `FORECR_CARRIER_BOARD_TYPE "<name>" is not known. Valid values: ...`                     | The board name is wrong. Use one of the listed names, see [section III](#iii-choosing-the-machine-and-the-carrier-board). |
 | `FORECR_CARRIER_BOARD_TYPE "<board>" is designed for <family> modules, but MACHINE "<machine>" is a different module family` | The board does not fit the module. Use a `MACHINE` from the same row of the table in [section III](#iii-choosing-the-machine-and-the-carrier-board). |
-| `FORECR_CARRIER_BOARD_TYPE is "JETSON" (no FORECR carrier board), so there is nothing to select` | `require conf/forecr-config.inc` is used without a carrier board. Select a board or remove the line, see [section VI](#vi-building-without-a-forecr-carrier-board). |
+| `FORECR_CARRIER_BOARD_TYPE is "JETSON" (no FORECR carrier board), so there is nothing to select` | `require conf/forecr-config.inc` is used without a carrier board. Select a board or remove the line, see [section VII](#vii-building-without-a-forecr-carrier-board). |
 | `FORECR_DTB_SUPER = "1" is only available for Orin NX / Orin Nano modules`               | Set `FORECR_DTB_SUPER` to `0`, or use an Orin NX / Orin Nano `MACHINE`. |
 | `cannot derive the device tree name from MACHINE "<machine>"`                            | The `MACHINE` is not one of the machines in [section III](#iii-choosing-the-machine-and-the-carrier-board). Use one of them, or set `KERNEL_DEVICETREE` manually. |
+| `FORECR_AI_FEATURES contains "<name>", which is not known`                                | A feature name is wrong. Use the names of [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream), separated by spaces. |
+| `FORECR_AI_FEATURES needs the layer "<layer>" for "<feature>", but it is not in bblayers.conf` | Add the layer, see [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream), or remove the feature. |
 | `Layer 'meta-tegra-forecr' depends on layer 'tegra', but this layer is not enabled`      | Add meta-tegra to `bblayers.conf`. |
 | `Unable to find file file://<board><pinmux>/bootloader/ ...` | The combination of `FORECR_CARRIER_BOARD_TYPE` and `FORECR_PINMUX_POST_CONFIG` has no bootloader files. Use one of the combinations in [section III](#what-is-selected-automatically). |
 
 
-## IX. Patches
+## X. Patches
 
 Please submit any patches against the meta-tegra-forecr layer to the maintainer:
 

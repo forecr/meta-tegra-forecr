@@ -40,7 +40,7 @@ FORECR_AI_IMPLIES[tensorrt] = "cuda"
 # host, so they are selected with it.
 FORECR_AI_PACKAGES[docker] = "nvidia-docker"
 FORECR_AI_IMPLIES[docker] = "cuda cudnn tensorrt"
-FORECR_AI_DISTRO_FEATURES[docker] = "virtualization"
+FORECR_AI_DISTRO_FEATURES[docker] = "virtualization seccomp"
 FORECR_AI_LAYER[docker] = "virtualization-layer"
 
 # DeepStream 7.1 from meta-tegra-community, with the NVIDIA GStreamer sink
