@@ -51,7 +51,24 @@ Install the Yocto dependencies on Ubuntu:
 sudo apt-get install -y gawk wget git-core diffstat unzip texinfo gcc-multilib build-essential chrpath socat libsdl1.2-dev xterm zstd
 ```
 
-Create a working directory and download the layers. The three repositories must be
+The script `build_bitbake.sh` does the steps below for you: it checks the host
+packages, clones poky and meta-tegra at the tested commits, creates the build
+directory from the template, sets the board and the machine, shows the selected
+device tree and `ODMDATA`, and starts the build. It must be run as a normal user from a checkout of this layer, and the layer must be in
+the directory where poky and meta-tegra should be:
+```bash
+./build_bitbake.sh <BOARD> <MACHINE> [target]
+./build_bitbake.sh DSBOARD-AGX p3737-0000-p3701-0004
+./build_bitbake.sh -h
+```
+The default target is `core-image-base`. Use `-n` to only prepare and check the
+build directory, `-y` to install missing host packages without asking and `-b` to
+choose the build directory. The default is `build-<board>-<machine>` next to the
+layer. To enter a build directory again in a new shell run
+`source <build directory>/env_setup.sh`. The board and machine combinations are
+listed in [section III](#iii-choosing-the-machine-and-the-carrier-board).
+
+To set up everything by hand instead, create a working directory and download the layers. The three repositories must be
 in the same directory:
 ```bash
 YOCTO_DIR=/home/$USER/yocto-tegra
