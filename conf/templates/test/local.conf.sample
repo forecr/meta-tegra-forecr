@@ -103,8 +103,13 @@ DISTRO ?= "poky"
 IMAGE_CLASSES += "image_types_tegra"
 IMAGE_FSTYPES = "tegraflash"
 
-# A desktop-capable image. This list replaces the default features of Poky.
-DISTRO_FEATURES = "x11 opengl "
+# Features of the image: x11 for the X11 desktop images (core-image-x11,
+# core-image-sato), wayland for core-image-weston, opengl for both.
+# This list replaces the default list of Poky (alsa, bluetooth, wifi, nfs, ...),
+# which keeps the images small. If a recipe stops with "missing required distro
+# feature", add the feature here. To use the default list of Poky instead,
+# remove this line (about 100 more recipes are built).
+DISTRO_FEATURES = "x11 opengl wayland"
 
 # Login as root without a password and extra debug tools.
 # Remove it for an image that is delivered to customers.
