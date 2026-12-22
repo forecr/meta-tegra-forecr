@@ -6,9 +6,10 @@ Your hardware is set in conf/local.conf (section 1):
     FORECR_CARRIER_BOARD_TYPE  (the carrier board)
 
 Build an image:
-    bitbake core-image-base       (console)
-    bitbake core-image-sato       (desktop)
-    bitbake core-image-weston     (Wayland desktop)
+    Console:  core-image-minimal  core-image-base  core-image-full-cmdline
+    Desktop:  core-image-x11  core-image-sato  core-image-sato-dev
+              core-image-weston (Wayland)
+For example:  bitbake core-image-base
 
 The flash package is in tmp/deploy/images/<MACHINE>/ (*.tegraflash.tar.*).
 How to flash it, and how to add CUDA, Docker or DeepStream: README.md of

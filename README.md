@@ -206,18 +206,22 @@ ODMDATA:forcevariable = "<ODMDATA>"
 
 ## V. Building and flashing
 
-Build one of the images:
-```bash
-bitbake core-image-sato-dev
-```
-or
-```bash
-bitbake core-image-weston
-```
-or
-```bash
-bitbake core-image-base
-```
+Build one of the images, for example `bitbake core-image-base`:
+
+| Image                     | Contents                                          |
+| ------------------------- | ------------------------------------------------- |
+| `core-image-minimal`      | Smallest console image                            |
+| `core-image-base`         | Console image with more hardware support          |
+| `core-image-full-cmdline` | Console image with the usual command line tools   |
+| `core-image-x11`          | Basic X11 desktop                                 |
+| `core-image-sato`         | X11 desktop (Sato)                                |
+| `core-image-sato-dev`     | Sato with development tools on the target         |
+| `core-image-weston`       | Wayland desktop (Weston)                          |
+
+These are the images of Poky that resolve with the settings of the template
+(checked with `bitbake -g`; not every image was built and run on a board). The
+packages of [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream)
+are added to all of them.
 
 The template builds the `tegraflash` image type. The result is in
 `build/tmp/deploy/images/<MACHINE>/` as
