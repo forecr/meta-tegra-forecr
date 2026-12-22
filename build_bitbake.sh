@@ -59,7 +59,10 @@ META_TEGRA_DIR="${YOCTO_DIR}/meta-tegra"
 # Layers of the optional software (-f). Only cloned when a feature needs them.
 META_OE_URI="${META_OE_URI:-https://git.openembedded.org/meta-openembedded}"
 META_OE_BRANCH="${META_OE_BRANCH:-scarthgap}"
-META_OE_REV="${META_OE_REV-4cfdccb}"
+# Do not move this to a newer commit without building DeepStream: meta-oe went from
+# jsoncpp 1.9.5 to 1.9.7 on 2026-08-16, and the DeepStream binaries need
+# libjsoncpp.so.25 (jsoncpp 1.9.5). This is the last commit before that change.
+META_OE_REV="${META_OE_REV-6bfefb82b3}"
 META_OE_DIR="${YOCTO_DIR}/meta-openembedded"
 
 META_TEGRA_COMMUNITY_URI="${META_TEGRA_COMMUNITY_URI:-https://github.com/OE4T/meta-tegra-community.git}"

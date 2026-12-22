@@ -336,7 +336,9 @@ If a layer is missing, BitBake stops while parsing and names it (see
   Docker's `check-config.sh` on the board after the first boot.
 - The meta-tegra-community and meta-openembedded commits that `build_bitbake.sh`
   uses are the ones the layer was checked with: meta-tegra-community `7bb9a44`,
-  meta-openembedded `4cfdccb` and meta-virtualization `d14f92df`.
+  meta-openembedded `6bfefb82b3` and meta-virtualization `d14f92df`.
+  Keep meta-openembedded at that commit or older: the DeepStream binaries need
+  `libjsoncpp.so.25` (jsoncpp 1.9.5), and newer commits have jsoncpp 1.9.7.
 
 
 ## VII. Building without a forecr carrier board
@@ -386,6 +388,7 @@ BitBake stops while parsing the configuration with one of these messages:
 | `cannot derive the device tree name from MACHINE "<machine>"`                            | The `MACHINE` is not one of the machines in [section III](#iii-choosing-the-machine-and-the-carrier-board). Use one of them, or set `KERNEL_DEVICETREE` manually. |
 | `FORECR_AI_FEATURES contains "<name>", which is not known`                                | A feature name is wrong. Use the names of [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream), separated by spaces. |
 | `FORECR_AI_FEATURES needs the layer "<layer>" for "<feature>", but it is not in bblayers.conf` | Add the layer, see [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream), or remove the feature. |
+| `deepstream-7.1 do_package_qa: ... requires libjsoncpp.so.25()(64bit), but no providers found` | meta-openembedded is too new (jsoncpp 1.9.7). Check out `6bfefb82b3` or older: `git -C ../meta-openembedded checkout 6bfefb82b3`, then build again. |
 | `Layer 'meta-tegra-forecr' depends on layer 'tegra', but this layer is not enabled`      | Add meta-tegra to `bblayers.conf`. |
 | `Unable to find file file://<board><pinmux>/bootloader/ ...` | The combination of `FORECR_CARRIER_BOARD_TYPE` and `FORECR_PINMUX_POST_CONFIG` has no bootloader files. Use one of the combinations in [section III](#what-is-selected-automatically). |
 
