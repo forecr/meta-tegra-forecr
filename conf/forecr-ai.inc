@@ -47,7 +47,9 @@ FORECR_AI_LAYER[docker] = "virtualization-layer"
 # plugins that its pipelines use. It also needs meta-networking (mosquitto),
 # next to meta-oe and meta-python that meta-tegra-community depends on. "deepstream-samples" adds the sample apps and
 # their data, "deepstream-python" the Python bindings (pyds).
-FORECR_AI_PACKAGES[deepstream] = "deepstream-7.1 gstreamer1.0-plugins-nveglgles gstreamer1.0-plugins-nvvideosinks"
+# civetweb (meta-networking) is added by hand: the nvmultiurisrcbin plugin of
+# DeepStream needs libcivetweb.so.1, but the DeepStream recipe does not depend on it.
+FORECR_AI_PACKAGES[deepstream] = "deepstream-7.1 civetweb gstreamer1.0-plugins-nveglgles gstreamer1.0-plugins-nvvideosinks"
 FORECR_AI_IMPLIES[deepstream] = "cuda cudnn tensorrt"
 FORECR_AI_LAYER[deepstream] = "tegra-community networking-layer"
 
