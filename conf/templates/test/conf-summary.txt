@@ -1,1 +1,1 @@
-This is the default build configuration for the Poky reference distribution.
+Yocto build for Jetson Orin modules on forecr carrier boards (meta-tegra-forecr).

@@ -1,5 +1,10 @@
-# POKY_BBLAYERS_CONF_VERSION is increased each time build/conf/bblayers.conf
-# changes incompatibly
+# Layers of this build. poky, meta-tegra and meta-tegra-forecr are expected in
+# the same directory (##OEROOT## is the poky directory).
+# Layers for optional software (meta-openembedded, meta-tegra-community,
+# meta-virtualization) are added with 'bitbake-layers add-layer' or by
+# build_bitbake.sh -f, see README.md.
+
+# Increased by Poky each time this file changes incompatibly. Do not change.
 POKY_BBLAYERS_CONF_VERSION = "2"
 
 BBPATH = "${TOPDIR}"

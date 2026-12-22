@@ -359,7 +359,7 @@ show_vars() {
     grep -E 'WARNING' "${log}.err" || true
     grep -E "^(${pattern})=" "${log}" || true
 }
-show_vars nvidia-kernel-oot-dtb 'MACHINE|FORECR_CARRIER_BOARD_TYPE|KERNEL_DEVICETREE|ODMDATA|FORECR_AI_FEATURES|CORE_IMAGE_EXTRA_INSTALL|DISTRO_FEATURES'
+show_vars nvidia-kernel-oot-dtb 'MACHINE|FORECR_CARRIER_BOARD_TYPE|KERNEL_DEVICETREE|ODMDATA|FORECR_AI_FEATURES|CORE_IMAGE_EXTRA_INSTALL|DISTRO_FEATURES|DL_DIR|SSTATE_DIR'
 show_vars virtual/kernel 'KBUILD_DEFCONFIG'
 
 if [ "${SETUP_ONLY}" -eq 1 ]; then

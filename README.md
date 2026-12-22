@@ -96,19 +96,25 @@ the forecr boards need:
 TEMPLATECONF=$PWD/meta-tegra-forecr/conf/templates/test . poky/oe-init-build-env build
 ```
 
-Open `build/conf/local.conf` and set the two lines that describe your hardware:
+Open `build/conf/local.conf` and set the two lines of section 1 that describe your
+hardware (the file explains every setting in comments):
 ```
 MACHINE ?= "p3737-0000-p3701-0004"
 FORECR_CARRIER_BOARD_TYPE ?= "MILBOARD-AGX"
 ```
 The valid combinations are listed in [section III](#iii-choosing-the-machine-and-the-carrier-board).
-Optionally change `SSTATE_DIR` and `DL_DIR`, which default to
-`/home/$USER/Yocto/sstate_dir` and `/home/$USER/Yocto/downloads`.
+
+Downloads and the sstate cache are stored next to the layers, in
+`$YOCTO_DIR/downloads` and `$YOCTO_DIR/sstate_dir`, so every build directory of the
+workspace shares them. To use one cache for several workspaces (or for several
+users of one machine), set `FORECR_CACHE_DIR` in `local.conf`, for example
+`FORECR_CACHE_DIR = "/srv/yocto"`. For the previous location use
+`FORECR_CACHE_DIR = "/home/${USER}/Yocto"`; the directory names are the same, so
+the existing cache is found again. Several users that share a directory need
+write access to it for all of them (for example a common group).
 
 Without the template (plain `oe-init-build-env`), add the layers in this order and copy
-the settings from `meta-tegra-forecr/conf/templates/test/local.conf.sample`
-(`IMAGE_CLASSES`, `IMAGE_FSTYPES`, the `forecr Configuration` section including the
-`require conf/forecr-config.inc` line, and the `KERNEL_ARGS` / `EXTRA_IMAGECMD` lines):
+`meta-tegra-forecr/conf/templates/test/local.conf.sample` over `conf/local.conf`:
 ```bash
 bitbake-layers add-layer ../meta-tegra ../meta-tegra-forecr
 ```
@@ -173,6 +179,7 @@ Set these in `local.conf`.
 | `FORECR_DTB_SUPER`          | `0`                          | `1` selects the `-nv-super` device trees. Only available for Orin NX / Orin Nano modules. |
 | `FORECR_UEFI_LOGO`          | `1`                          | `1` replaces the NVIDIA logo of the UEFI firmware with the forecr logo, `0` keeps the NVIDIA logo. |
 | `FORECR_AI_FEATURES`         | empty                        | Optional software in the image, see [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream). |
+| `FORECR_CACHE_DIR`          | `$YOCTO_DIR`                 | Directory of `downloads` (`DL_DIR`) and `sstate_dir` (`SSTATE_DIR`). Set in the template, see [section II](#ii-quick-start). |
 | `FORECR_KERNEL_URI`         | `github.com/forecr/forecr_xavier_kernel.git` | Repository of the kernel and device trees. |
 | `FORECR_KERNEL_BRANCH`      | `JetPack-6.2.2`              | Branch of that repository. |
 | `FORECR_KERNEL_SRCREV`      | pinned commit                | Commit of that repository. The kernel and the device trees always use the same one. |
