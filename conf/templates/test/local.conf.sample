@@ -111,9 +111,12 @@ IMAGE_FSTYPES = "tegraflash"
 # remove this line (about 100 more recipes are built).
 DISTRO_FEATURES = "x11 opengl wayland"
 
-# Login as root without a password and extra debug tools.
-# Remove it for an image that is delivered to customers.
-EXTRA_IMAGE_FEATURES ?= "debug-tweaks"
+# "0": development image. Login as root without a password, plus debug tools.
+# "1": production image, without them. The root account is then locked, so
+#      add a root password or an SSH key to the image (for example with the
+#      extrausers class), or nobody can log in.
+FORECR_PRODUCTION ?= "0"
+EXTRA_IMAGE_FEATURES ?= "${@bb.utils.contains('FORECR_PRODUCTION', '1', '', 'debug-tweaks', d)}"
 
 # Names network interfaces by their hardware (eth0 becomes e.g. enP8p1s0).
 KERNEL_ARGS:remove = "net.ifnames=0"

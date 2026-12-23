@@ -180,6 +180,7 @@ Set these in `local.conf`.
 | `FORECR_UEFI_LOGO`          | `1`                          | `1` replaces the NVIDIA logo of the UEFI firmware with the forecr logo, `0` keeps the NVIDIA logo. |
 | `FORECR_AI_FEATURES`         | empty                        | Optional software in the image, see [section VI](#vi-optional-software-cuda-cudnn-tensorrt-docker-deepstream). |
 | `FORECR_CACHE_DIR`          | `$YOCTO_DIR`                 | Directory of `downloads` (`DL_DIR`) and `sstate_dir` (`SSTATE_DIR`). Set in the template, see [section II](#ii-quick-start). |
+| `FORECR_PRODUCTION`         | `0`                          | Set in the template. `1` builds without `debug-tweaks` (no passwordless root login); add a root password or SSH key then. |
 | `FORECR_KERNEL_URI`         | `github.com/forecr/forecr_xavier_kernel.git` | Repository of the kernel and device trees. |
 | `FORECR_KERNEL_BRANCH`      | `JetPack-6.2.2`              | Branch of that repository. |
 | `FORECR_KERNEL_SRCREV`      | pinned commit                | Commit of that repository. The kernel and the device trees always use the same one. |
