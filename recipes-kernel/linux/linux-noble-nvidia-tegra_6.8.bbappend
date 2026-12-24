@@ -39,6 +39,14 @@ do_replace_kernel_src_files() {
     :
 }
 do_replace_kernel_src_files:forecr() {
+    # Already rearranged by an earlier run: nothing to do
+    if [ ! -d ${S}/kernel/kernel-noble ]; then
+        bbnote "Kernel source already flattened, skipping"
+        return 0
+    fi
+    # Remove leftovers from a failed run
+    rm -rf ${S}/../git_tmp
+
     mkdir -p ${S}/../git_tmp
     mv ${S}/* ${S}/../git_tmp/
     mv ${S}/../git_tmp/kernel/kernel-noble/* ${S}/
