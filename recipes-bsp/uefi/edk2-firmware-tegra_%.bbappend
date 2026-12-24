@@ -32,3 +32,8 @@ SRC_URI:append:forecr-milboard-agxmax = " file://forecr-milboard-agxmax/uefi_t23
 do_deploy:append:forecr-milboard-agxmax() {
     install -m 0644 ${UNPACKDIR}/forecr-milboard-agxmax/uefi_t23x_general_RELEASE.bin ${DEPLOYDIR}/${TEGRA_FLASHVAR_UEFI_IMAGE}.bin
 }
+
+SRC_URI:append:forecr-dsboard-ornxs = " file://forecr-dsboard-ornxs/uefi_t23x_general_RELEASE.bin"
+do_deploy:append:forecr-dsboard-ornxs() {
+    install -m 0644 ${UNPACKDIR}/forecr-dsboard-ornxs/uefi_t23x_general_RELEASE.bin ${DEPLOYDIR}/${TEGRA_FLASHVAR_UEFI_IMAGE}.bin
+}
