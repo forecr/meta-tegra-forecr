@@ -34,7 +34,7 @@ META_TEGRA_FORECR_DIR="$(dirname ${THIS_SCRIPT})"
 YOCTO_DIR="$(readlink -f ${META_TEGRA_FORECR_DIR}/..)"
 
 BITBAKE_URI="https://git.openembedded.org/bitbake"
-BITBAKE_BRANCH="master"
+BITBAKE_BRANCH="2.18"
 BITBAKE_DIR="$YOCTO_DIR/bitbake"
 
 OECORE_URI="https://git.openembedded.org/openembedded-core"
