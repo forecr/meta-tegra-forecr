@@ -39,6 +39,21 @@ do_install:append:forecr-dsboard-ornx() {
     sed -i "s/cvb_eeprom_read_size = <0x100>;/cvb_eeprom_read_size = <0x0>;/g" ${D}${datadir}/tegraflash/tegra234-mb2-bct-misc-p3767-0000.dts
 }
 
+# DSBOARD-ORNXS (Orin NX / Orin Nano).
+SRC_URI:append:forecr-dsboard-ornxs = " \
+    file://forecr-dsboard-ornxs/tegra234-forecr-dsboard-ornxs-gpio-default.dtsi \
+    file://forecr-dsboard-ornxs/tegra234-forecr-dsboard-ornxs-padvoltage-default.dtsi \
+    file://forecr-dsboard-ornxs/tegra234-forecr-dsboard-ornxs-pinmux.dtsi \
+"
+
+do_install:append:forecr-dsboard-ornxs() {
+    install -m 0644 ${CUSTOM_DTSI_DIR}/forecr-dsboard-ornxs/tegra234-forecr-dsboard-ornxs-gpio-default.dtsi ${D}${datadir}/tegraflash/
+    install -m 0644 ${CUSTOM_DTSI_DIR}/forecr-dsboard-ornxs/tegra234-forecr-dsboard-ornxs-padvoltage-default.dtsi ${D}${datadir}/tegraflash/
+    install -m 0644 ${CUSTOM_DTSI_DIR}/forecr-dsboard-ornxs/tegra234-forecr-dsboard-ornxs-pinmux.dtsi ${D}${datadir}/tegraflash/
+    # No CVB EEPROM on Forecr carriers.
+    sed -i "s/cvb_eeprom_read_size = <0x100>;/cvb_eeprom_read_size = <0x0>;/g" ${D}${datadir}/tegraflash/tegra234-mb2-bct-misc-p3767-0000.dts
+}
+
 # Each of TEGRA_FLASHVAR_PINMUX_CONFIG/PMC_CONFIG (the two .dts files below)
 # is a thin wrapper -- /dts-v1/; / { mb1_bct { padctl@0 / pmc@0 { #include
 # "<name>.dtsi" }; }; }; -- around a separate .dtsi fragment carrying the

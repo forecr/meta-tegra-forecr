@@ -34,19 +34,23 @@ META_TEGRA_FORECR_DIR="$(dirname ${THIS_SCRIPT})"
 YOCTO_DIR="$(readlink -f ${META_TEGRA_FORECR_DIR}/..)"
 
 BITBAKE_URI="https://git.openembedded.org/bitbake"
-BITBAKE_BRANCH="master"
+BITBAKE_BRANCH="2.18"
+BITBAKE_REV="" # use the latest commit
 BITBAKE_DIR="$YOCTO_DIR/bitbake"
 
 OECORE_URI="https://git.openembedded.org/openembedded-core"
 OECORE_BRANCH="wrynose"
+OECORE_REV="" # use the latest commit
 OECORE_DIR="$YOCTO_DIR/openembedded-core"
 
 META_OE_URI="https://git.openembedded.org/meta-openembedded"
 META_OE_BRANCH="wrynose"
+META_OE_REV="" # use the latest commit
 META_OE_DIR="$YOCTO_DIR/meta-openembedded"
 
 META_TEGRA_URI="https://github.com/OE4T/meta-tegra"
 META_TEGRA_BRANCH="wrynose"
+META_TEGRA_REV="5b85a953a1fee7a2a3b31104c371985bdb089a7d" # use the latest JetPack-7.2.1 commit
 META_TEGRA_DIR="$YOCTO_DIR/meta-tegra"
 
 get_machines() {
@@ -172,19 +176,23 @@ fi
 
 # --- 2. fetch bitbake + openembedded-core if missing ------------------------
 clone_if_missing() {
-    local dir="$1" uri="$2" branch="$3"
+    local dir="$1" uri="$2" branch="$3" rev="$4"
     if [ -d "$dir/.git" ]; then
         echo "==> $(basename "$dir") already present at $dir (branch: $(git -C "$dir" branch --show-current 2>/dev/null || echo '?')) -- leaving it alone"
     else
         echo "==> Cloning $uri (branch $branch) into $dir"
         git clone -b "$branch" "$uri" "$dir"
+        if [ -n "${rev}" ]; then
+            echo "==> Checking out the tested revision ${rev}"
+            git -C "${dir}" checkout -q "${rev}"
+        fi
     fi
 }
 
-clone_if_missing "$BITBAKE_DIR" "$BITBAKE_URI" "$BITBAKE_BRANCH"
-clone_if_missing "$OECORE_DIR" "$OECORE_URI" "$OECORE_BRANCH"
-clone_if_missing "$META_OE_DIR" "$META_OE_URI" "$META_OE_BRANCH"
-clone_if_missing "$META_TEGRA_DIR" "$META_TEGRA_URI" "$META_TEGRA_BRANCH"
+clone_if_missing "$BITBAKE_DIR" "$BITBAKE_URI" "$BITBAKE_BRANCH" "$BITBAKE_REV"
+clone_if_missing "$OECORE_DIR" "$OECORE_URI" "$OECORE_BRANCH" "$OECORE_REV"
+clone_if_missing "$META_OE_DIR" "$META_OE_URI" "$META_OE_BRANCH" "$META_OE_REV"
+clone_if_missing "$META_TEGRA_DIR" "$META_TEGRA_URI" "$META_TEGRA_BRANCH" "$META_TEGRA_REV"
 
 # --- 3. build directory / conf setup ----------------------------------------
 echo "==> Setting up build directory: $BUILD_DIR"
